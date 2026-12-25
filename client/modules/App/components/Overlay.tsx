@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { useMediaQuery } from 'react-responsive';
 import { useSelector } from 'react-redux';
 import { useHistory } from 'react-router-dom';
@@ -53,6 +53,21 @@ export const Overlay = ({
     }
   }, [previousPath, closeOverlay, ref]);
 
+  // When the overlay closes, return focus to the element that opened it.
+  // This has to come before `useModalClose`, which moves focus to the overlay.
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const node = ref.current;
+
+    return () => {
+      const { activeElement } = document;
+      // Leave focus alone if it has already moved somewhere else on the page.
+      if (activeElement === document.body || node?.contains(activeElement)) {
+        opener?.focus();
+      }
+    };
+  }, []);
+
   useModalClose(close, ref);
 
   return (
@@ -61,9 +76,10 @@ export const Overlay = ({
     >
       <div className="overlay__content">
         <section
-          role="main"
+          role="dialog"
           aria-label={ariaLabel}
           ref={ref}
+          tabIndex={-1}
           className="overlay__body"
         >
           <header className="overlay__header">

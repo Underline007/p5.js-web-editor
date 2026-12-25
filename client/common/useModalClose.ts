@@ -12,6 +12,9 @@ import { useKeyDownHandlers } from './useKeyDownHandlers';
  *  - Press Escape key.
  *  - Click outside the element.
  *
+ * Moves focus to the element when it mounts. This only works if the element is
+ * focusable, so give it `tabIndex={-1}`.
+ *
  * Returns a ref to attach to the outermost element of the modal.
  *
  * @param onClose - Function called when modal should close
@@ -42,9 +45,13 @@ export function useModalClose<T extends HTMLElement = HTMLElement>(
     return passedRef;
   })();
 
+  // Only move focus when the modal mounts. `onClose` is often an inline function,
+  // so focusing whenever it changes would pull focus out of the modal's inputs.
   useEffect(() => {
     modalRef.current?.focus();
+  }, []);
 
+  useEffect(() => {
     function handleClick(e: MouseEvent) {
       // ignore clicks on the component itself
       if (modalRef.current && !modalRef.current.contains(e.target as Node)) {

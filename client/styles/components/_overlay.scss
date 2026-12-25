@@ -28,6 +28,11 @@
   position: relative;
   padding-bottom: #{math.div(12, $base-font-size)}rem;
 
+  // Receives focus when it opens, but it is a container and not a control.
+  &:focus {
+    outline: none;
+  }
+
   @media (max-width: 650px) {
     max-width: 100%;
     max-height: 100%;

@@ -139,6 +139,57 @@ describe('Menubar', () => {
     expect(fileMenuTrigger).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('should return focus to the trigger when an item is activated with the keyboard', () => {
+    const handleClick = jest.fn();
+
+    render(
+      <Menubar>
+        <MenubarSubmenu id="help" title="Help">
+          <MenubarItem id="help-about" onClick={handleClick}>
+            About
+          </MenubarItem>
+        </MenubarSubmenu>
+      </Menubar>
+    );
+
+    const trigger = screen.getByRole('menuitem', { name: 'Help' });
+    const item = screen.getByRole('menuitem', { name: 'About' });
+    fireEvent.click(trigger);
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    fireEvent.keyDown(item, { key: 'Enter' });
+
+    expect(handleClick).toHaveBeenCalledTimes(1);
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveFocus();
+  });
+
+  it('should not take focus back from an item that moves it, such as one that opens a dialog', () => {
+    render(
+      <div>
+        <div role="dialog" tabIndex={-1} />
+        <Menubar>
+          <MenubarSubmenu id="help" title="Help">
+            <MenubarItem
+              id="help-shortcuts"
+              onClick={() => screen.getByRole('dialog').focus()}
+            >
+              Keyboard Shortcuts
+            </MenubarItem>
+          </MenubarSubmenu>
+        </Menubar>
+      </div>
+    );
+
+    const trigger = screen.getByRole('menuitem', { name: 'Help' });
+    const item = screen.getByRole('menuitem', { name: 'Keyboard Shortcuts' });
+    fireEvent.click(trigger);
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    fireEvent.keyDown(item, { key: 'Enter' });
+
+    expect(screen.getByRole('dialog')).toHaveFocus();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('should have proper ARIA attributes', () => {
     renderMenubar();
 

@@ -25,6 +25,7 @@ describe('useModalClose', () => {
           style={{ border: '1px solid black' }}
         >
           Modal content
+          <input data-testid="input" />
         </div>
       </div>
     );
@@ -55,6 +56,16 @@ describe('useModalClose', () => {
     const modal = getByTestId('modal');
 
     expect(document.activeElement).toBe(modal);
+  });
+
+  it('does not take focus again when onClose changes', () => {
+    const { getByTestId, rerender } = mountComponent();
+    const input = getByTestId('input');
+
+    input.focus();
+    rerender(<TestModal handleClose={jest.fn()} />);
+
+    expect(input).toHaveFocus();
   });
 
   it('calls useKeyDownHandlers with escape handler', () => {

@@ -318,13 +318,15 @@ export function MenubarSubmenu({
 
     if (isDisabled) return;
 
-    activeItemNode.click();
-
-    toggleMenuOpen(id);
-
+    // Return focus to the trigger before activating the item, not after, so that
+    // an item which moves focus itself (e.g. by opening a dialog) keeps it there.
     if (buttonRef.current) {
       buttonRef.current.focus();
     }
+
+    activeItemNode.click();
+
+    toggleMenuOpen(id);
   }, [submenuActiveIndex, submenuItems, buttonRef]);
 
   const close = useCallback(() => {
